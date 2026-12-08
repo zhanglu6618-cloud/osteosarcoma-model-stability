@@ -1,0 +1,8 @@
+"characteristic","category","n","percent"
+"Sex","female",37,43.5294117647059
+"Sex","male",48,56.4705882352941
+"Metastasis","Metastasis, NOS",21,24.7058823529412
+"Metastasis","Missing",1,1.17647058823529
+"Metastasis","No Metastasis",63,74.1176470588235
+"Survival status","Censored/alive",56,65.8823529411765
+"Survival status","Death",29,34.1176470588235

@@ -1,0 +1,4 @@
+"method","month","AUC","cases","controls_beyond"
+"risk_external_z",12,0.719387755102041,4,49
+"risk_external_z",36,0.615812307332889,17,30
+"risk_external_z",60,0.632521341859243,20,20

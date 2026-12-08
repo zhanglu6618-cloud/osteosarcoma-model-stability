@@ -1,0 +1,13 @@
+Started 2026-12-08 20:00:23.433545
+R 4.4.1
+TARGET: n=85 deaths=29 genes=15067 
+Bootstrap 50/500 
+Bootstrap 100/500 
+Bootstrap 150/500 
+Bootstrap 200/500 
+Bootstrap 250/500 
+Bootstrap 300/500 
+Bootstrap 350/500 
+Bootstrap 400/500 
+Bootstrap 450/500 
+Bootstrap 500/500 

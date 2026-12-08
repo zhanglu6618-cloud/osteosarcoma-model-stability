@@ -1,0 +1,15 @@
+source('R/00_config.R',local=TRUE); require_pkgs('survival'); source('R/01_model_functions.R',local=TRUE)
+need(c('results/TARGET_analysis.rds','results/bootstrap_results.rds','results/clinical_cox.rds','results/GSE21257_analysis.rds'))
+a<-readRDS('results/TARGET_analysis.rds');b<-readRDS('results/bootstrap_results.rds');g<-readRDS('results/GSE21257_analysis.rds');c<-readRDS('results/clinical_cox.rds')
+fg <- b$frequency$selection_frequency[match(expected_genes,b$frequency$gene)]; fg[is.na(fg)]<-0
+a_auc<-g$auc$AUC[match(c(12,36,60),g$auc$month)]
+d<-g$clinical; d$group<-ifelse(d$risk_external_z>median(d$risk_external_z),'High','Low'); lr<-survival::survdiff(survival::Surv(os_months,event)~group,data=d)
+obs <- c(nrow(a$cl),sum(a$cl$event),nrow(a$expr),length(a$model$scale$mu),a$model$screen_n,a$model$n_genes,b$summary$apparent_C,b$summary$optimism_corrected_C,nrow(b$iterations),min(b$iterations$n_genes),median(b$iterations$n_genes),max(b$iterations$n_genes),fg*100,nrow(d),sum(d$event),g$cindex$C_index,g$cindex$CI_low,g$cindex$CI_high,pchisq(lr$chisq,1,lower.tail=FALSE),a_auc,c$n,c$events,c$table$HR[match('risk_z',c$table$variable)],c$table$CI_low[match('risk_z',c$table$variable)],c$table$CI_high[match('risk_z',c$table$variable)])
+expected<-c(85,29,15067,10547,1447,4,.801,.673,499,7,25,41,10.62,12.42,21.44,12.42,53,23,.563,.440,.686,.714,.719,.616,.633,84,29,2.79,1.98,3.93)
+metric<-c('TARGET n','TARGET deaths','annotated genes','SD filter','Cox screen','final gene count','apparent C','corrected C','successful bootstrap','minimum genes','median genes','maximum genes',paste('frequency percent',expected_genes),'GSE n','GSE deaths','GSE C','GSE C lower','GSE C upper','GSE logrank P','GSE AUC 12m','GSE AUC 36m','GSE AUC 60m','adjusted n','adjusted deaths','risk HR per SD','risk CI lower','risk CI upper')
+tol<-c(rep(0,6),rep(.00051,2),rep(0,4),rep(.0051,4),rep(0,2),rep(.00051,7),0,0,rep(.0051,3))
+stopifnot(length(obs)==length(expected),length(metric)==length(expected),length(tol)==length(expected))
+checks<-data.frame(metric=metric,manuscript=expected,rerun=obs,tolerance=tol,match=is.finite(obs)&abs(obs-expected)<=tol)
+save_tab(checks,'Manuscript_reproduction_check'); print(checks,row.names=FALSE)
+if(!all(checks$match)) warning('One or more results do not match the manuscript at its displayed precision. Inspect results/tables/Manuscript_reproduction_check.csv before public deposit.')
+writeLines(capture.output(sessionInfo()),'results/diagnostics/final_sessionInfo.txt')
